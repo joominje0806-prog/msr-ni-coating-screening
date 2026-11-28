@@ -1,2 +1,34 @@
-# msr-ni-coating-screening
-ML-based stability screening of Ni alloy coatings for molten salt reactors
+# MSR 보호도금용 Ni 합금 첨가 원소 ML 스크리닝
+
+용융염 원자로(MSR)의 불화염 속에서 Ni 도금층에 어떤 원소를 넣어야 덜 녹고 잘 섞이는지, 머신러닝 모델로 빠르게 골라 본 프로젝트입니다.
+(인공지능재료설계 개인 프로젝트, 창원대 화학공학과 주민제)
+
+## 방법
+| 단계 | 내용 | 도구 |
+|---|---|---|
+| 1 | 원소별 불화물 안정성 (F 1개당 형성 에너지) | Materials Project (GGA/GGA+U), mp-api |
+| 2 | 모델 검증: 알려진 Ni-X 합금 10개 | M3GNet-Eform-MP-2019.4.1 (matgl 4.1.4) |
+| 3 | Ni₃X 치환 구조 17개 → 구조 최적화 → 형성 에너지 예측 | CHGNet-PES-MatPES-PBE-1M-2026.9, fmax 0.05 eV/Å |
+| 4 | 2축 그림으로 후보 선정 | matplotlib |
+
+## 결과
+- 모델 검증 MAE = **0.019 eV/atom**
+- 구조 최적화 전후 차이 평균 약 0.068 eV/atom → 최적화가 꼭 필요했음
+- Ni보다 불화에 강하면서 Ni와 잘 섞이는 원소: **Re, W, Pt** → 값이 싼 **W**가 가장 현실적인 후보
+
+![2축 그림](fig3_two_axis.png)
+
+## 한계
+- 0 K 계산이라 고온 효과가 빠짐 (Mo는 문헌과 순서가 뒤집힘)
+- 실제 부식 속도, 상 분리는 다루지 않음
+
+## 파일
+| 파일 | 내용 |
+|---|---|
+| MSR_Ni_coating_screening.ipynb | 전체 코드 (Colab) |
+| fig1~3 *.png | 불화물 순위, 검증, 2축 그림 |
+| step*.csv | 단계별 결과 표 |
+| relaxed_Ni3X.cif | 최적화된 구조 17개 |
+
+## 실행
+Colab에서 노트북을 열고 위에서부터 실행합니다. Materials Project API key는 실행 중 뜨는 입력칸에만 넣습니다 (코드에 저장하지 않음).
